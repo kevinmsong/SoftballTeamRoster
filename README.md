@@ -1,6 +1,8 @@
 # SoftballTeamRoster
 
-Streamlit roster manager for the “Shady Sluggers” softball team: edit players, positions, and alternates, and view a batting-order page. Data is stored locally in `roster_data.json`.
+Streamlit roster and batting-order manager for the “Shady Sluggers” softball team, with local JSON persistence: edit players, positions, and alternates, and view a batting-order page. Data is stored locally in `roster_data.json`.
+
+Status: hobby project.
 
 ## Features
 
@@ -16,9 +18,23 @@ See `requirements.txt`:
 
 - streamlit
 
+`requirements.txt` does not pin a version, but the app calls `st.rerun()`, which requires Streamlit 1.27 or later. If an older Streamlit is already installed, upgrade it with `pip install "streamlit>=1.27"`.
+
 ## Setup
 
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+macOS/Linux:
+
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -32,7 +48,19 @@ streamlit run SoftballTeamRoster.py
 
 Use **Roster Management** to edit the team and **Batting Order** to view the current order.
 
-## Notes
+## Data storage and privacy
 
-- Changes save immediately to `roster_data.json` in the working directory.
-- The checked-in `roster_data.json` starts empty (`{"roster": [], "positions": {}, "alternates": {}}`).
+- Data live in `roster_data.json` in the working directory (the directory you launch `streamlit run` from). Changes save immediately to that file; there is no database and no user accounts.
+- The app is single-user: every browser session reads and writes the same file, so anyone who can open the app can edit or remove players.
+- On Streamlit Community Cloud (or any host with an ephemeral filesystem) the file is not persistent: edits are lost when the app restarts or is redeployed.
+- The checked-in `roster_data.json` starts empty (`{"roster": [], "positions": {}, "alternates": {}}`). Because the file is tracked by git, saving a real roster and then committing would publish teammates' names. Do not commit real rosters; keep your local changes out of commits (for example with `git update-index --skip-worktree roster_data.json`).
+
+## Known issues
+
+- Player names and alternates are inserted into HTML without escaping on the Batting Order page (`st.markdown(..., unsafe_allow_html=True)`), so names containing characters such as `<` or `&` may display incorrectly.
+- Player names are used as keys, so two players cannot share the same name (the app shows an error for duplicates).
+- Streamlit version is not pinned in `requirements.txt` (see Requirements).
+
+## License
+
+Released under the [MIT License](LICENSE).
